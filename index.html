@@ -262,7 +262,19 @@ tasks:[
  merk:'<b>Schatten im Tagesverlauf:</b> Der Schatten zeigt immer von der Sonne weg. Mittags steht die Sonne im Süden am höchsten, der Schatten ist am kürzesten und zeigt nach Norden. Im Winter steht die Sonne flacher, deshalb sind die Schatten länger.',
  val:['Sonnenuhr','Mittagsschatten zeigt nach Norden']}
 ];
-const BOOKS=Object.fromEntries(ST.map(s=>[s.id,BOOKDEF]));
+const BOOKP={s1:'S. 69 (Versuch 1: Beobachtung des Monds) und S. 70 (Die wechselnde Gestalt des Mondes)',
+ s2:'S. 69 (Versuch 2: Wie die Mondphasen entstehen) und S. 70 (Die wechselnde Gestalt des Mondes)',
+ s3:'S. 70 (Die wechselnde Gestalt des Mondes, Aufgaben 4 und 5)',
+ s4:'S. 69 (Versuch 3: Mond- und Sonnenfinsternis darstellen) und S. 71 (Kernschatten und Halbschatten)',
+ s5:'S. 71 (Mondfinsternis und Sonnenfinsternis)',
+ s6:'S. 71 (Mondfinsternis) und S. 72 (Aus der Geschichte: Die Erde – eine leuchtende Kugel)',
+ s7:'S. 73 (Aus der Natur: Wie die Jahreszeiten entstehen)',
+ s8:'S. 73 (Wie die Jahreszeiten entstehen)',
+ s9:'S. 72 (Aus der Geschichte) und S. 76 (Weltbilder)',
+ w1:'Kapitel „Optische Instrumente“, S. 14 (Löcher zeichnen Bilder)',
+ w2:'S. 75 (Versuch 1: Im gleichen Maßstab)',
+ w3:'S. 68 (Unser Sonnensystem: der Lauf der Sonne)'};
+const BOOKS=Object.fromEntries(ST.map(s=>[s.id,BOOKP[s.id]?(/^Kapitel/.test(BOOKP[s.id])?'':'Kapitel „Sterne und Weltall“, ')+BOOKP[s.id]:BOOKDEF]));
 
 /* ===== Finale ===== */
 function cfgSVG(kind){
