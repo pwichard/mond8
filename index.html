@@ -13,6 +13,27 @@ html,body{margin:0;height:100%;background:#0b1026;font-family:system-ui,-apple-s
 .chip{background:#ffffff1a;border-radius:20px;padding:5px 12px;font-size:15px;white-space:nowrap}
 #prog{width:120px;height:10px;background:#ffffff26;border-radius:6px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
 .tb{background:var(--gold);color:#1d2440;border:0;border-radius:20px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}
+/* m3: bewegte Elemente */
+#mprg{display:inline-flex;width:28px;height:28px;flex:none}#mprg svg{width:100%;height:100%;display:block}
+#mprg.grow svg{animation:mgrow 1s ease-out}
+@keyframes mgrow{40%{transform:scale(1.35);filter:drop-shadow(0 0 6px #ffd86b)}}
+.uhrbox path[stroke="#fff"]{animation:msnap 1.1s ease-out 3}
+@keyframes msnap{50%{fill:#fff6c8;filter:drop-shadow(0 0 8px #ffd86b)}}
+.mpl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.mpl .btn{padding:6px 14px;font-size:14px}
+.mst{font-weight:700;min-height:1.3em}
+.muhr{position:fixed;inset:0;z-index:90;overflow:auto;background:radial-gradient(ellipse at 50% 35%,#24306a,#0b1026 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.muhr .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:mtw 2.6s ease-in-out infinite}
+@keyframes mtw{50%{opacity:.2}}
+.muhr .mcl{width:min(78vw,52vh,420px);position:relative}
+.muhr .mcl.jolt svg{animation:mjolt .08s linear 9}
+@keyframes mjolt{25%{transform:translate(1.5px,-1px) rotate(.4deg)}75%{transform:translate(-1.5px,1px) rotate(-.4deg)}}
+.muhr .phn{font:700 clamp(17px,2.6vw,22px) system-ui,sans-serif;color:#ffd86b;min-height:1.4em;margin:6px 0 4px;text-align:center}
+.muhr .cap{background:#10152ef0;border:2px solid #e0a63a;border-radius:16px;padding:12px 18px;text-align:center;width:min(92vw,560px);opacity:0;transition:opacity .6s}
+.muhr .cap.on{opacity:1}.muhr .cap h2{color:#ffd86b;margin:0 0 .2em}.muhr .cap p{margin:0 0 .6em;color:#d8dcf5}
+.muhr .skip{position:absolute;right:10px;top:10px;font:600 14px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #2e3768;background:#10152ecc;color:#b9bfe0;cursor:pointer}
+.mclin{max-width:300px;margin:6px auto 0}.mclin .phn{text-align:center;font-weight:700;color:#8a6414;margin:2px 0 6px}
+@media(prefers-reduced-motion:reduce){#mprg.grow svg,.uhrbox path[stroke="#fff"],.muhr .st,.muhr .mcl.jolt svg{animation:none}.muhr .cap{transition:none}}
 #tbtn{position:fixed;right:8px;bottom:8px;z-index:20;background:#ffffff14;color:#ffffff70;border:0;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer}
 #stage{position:absolute;top:52px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
 #scene{position:relative;width:min(100vw,calc((100vh - 52px)*16/9));aspect-ratio:16/9;background:#141b3d center/100% 100% no-repeat}
@@ -984,6 +1005,145 @@ function lockMsg(m){openBox(`<h2>🔒 Verschlossen</h2><p>${esc(m)}</p><div clas
 $('backb').onclick=()=>{S.room='hub';persist();drawScene()};$('saveb').onclick=()=>openBox(saveView());$('mhb').onclick=()=>openBox(mhView());$('glb').onclick=()=>{openBox(glosView());$('gq').oninput=()=>{const q=$('gq').value.toLowerCase().trim();document.querySelectorAll('#gt tr').forEach(r=>r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none')}};$('testb').onclick=()=>openBox(testView());$('tbtn').onclick=openTeacher;
 drawScene();tick();if(!G)openBox(loginView());else openBox(`<h2>👋 Seid ihr ${esc(grpName(G))}?</h2><p>Auf diesem Gerät hat zuletzt <b>${esc(grpName(G))}</b> gespielt. Seid ihr eine andere Gruppe, tippt auf „Andere Gruppe“ und meldet euch mit eurem Code an. Sonst spielt ihr im Spielstand der anderen Gruppe!</p><div class="row"><button class="btn" type="button" data-close>Ja, das sind wir</button><button class="btn ghost" type="button" data-logout>Andere Gruppe</button></div>`);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='lpin')doLogin();if(e.target.id==='lacc')doAccess()});
+</script>
+<script id="m3anim">
+(function(){
+const RM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const PN=t=>{t=((t%360)+360)%360;return t<8||t>352?'Neumond':t<80?'zunehmende Sichel':t<100?'zunehmender Halbmond':t<172?'zunehmender Mond':t<188?'Vollmond':t<260?'abnehmender Mond':t<280?'abnehmender Halbmond':'abnehmende Sichel'};
+/* Schleife, die von selbst endet, sobald das Element nicht mehr im Dokument ist */
+function loop(el,step){let last=null;const o={run:!RM()};function f(ts){if(!el.isConnected)return;if(o.run&&last!=null)step(Math.min(.1,(ts-last)/1000));last=ts;requestAnimationFrame(f)}requestAnimationFrame(f);return o}
+function playBtn(o,host){const b=document.createElement('button');b.type='button';b.className='btn ghost';const lab=()=>b.textContent=o.run?'⏸ Anhalten':'▶ Abspielen';lab();b.onclick=()=>{o.run=!o.run;lab()};host.appendChild(b);return lab}
+function bar(el,html){const d=document.createElement('div');d.className='mpl';d.innerHTML=html||'';el.appendChild(d);return d}
+function ov(d,r1,r2){if(d>=r1+r2)return 0;if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;
+ const a=r1*r1*Math.acos((d*d+r1*r1-r2*r2)/(2*d*r1)),b=r2*r2*Math.acos((d*d+r2*r2-r1*r1)/(2*d*r2)),c=.5*Math.sqrt((-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2));return a+b-c}
+const STARS=(n,w,h,seed)=>{let x=seed||7,o='';const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(r()*1.1+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`;return o};
+const half=(cx,cy,r,left)=>`<path d="M${cx},${cy-r} A${r},${r} 0 0 ${left?0:1} ${cx},${cy+r} Z" fill="#f3efd6"/>`;
+
+/* ---------- 1) Himmelsuhr ---------- */
+function gear(cx,cy,r,n){let p='';for(let i=0;i<n;i++){const a=i/n*2*Math.PI,w=Math.PI/n;
+ const pts=[[a-w*.55,r],[a-w*.35,r+r*.22],[a+w*.35,r+r*.22],[a+w*.55,r],[a+w*1.45,r]];
+ pts.forEach(([b,rr],k)=>{p+=(i===0&&k===0?'M':'L')+(cx+rr*Math.sin(b)).toFixed(1)+' '+(cy-rr*Math.cos(b)).toFixed(1)})}
+ return p+`Z M${cx+r*.32} ${cy} A${r*.32} ${r*.32} 0 1 0 ${cx-r*.32} ${cy} A${r*.32} ${r*.32} 0 1 0 ${cx+r*.32} ${cy}Z`}
+function clockSVGm(){let seg='';const n=9,R=126,r=94;for(let i=0;i<n;i++){const a0=i/n*2*Math.PI+.04,a1=(i+1)/n*2*Math.PI-.04,P=(a,rr)=>[(180+rr*Math.sin(a)).toFixed(1),(180-rr*Math.cos(a)).toFixed(1)];
+ const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);seg+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="#d9a93a" stroke="#8a6414" stroke-width="1.5"/>`}
+ return `<svg viewBox="0 0 360 360" width="100%" role="img" aria-label="Die Himmelsuhr läuft: Zahnräder drehen sich, der Mond zeigt seine Phasen">
+ <g fill="#8a6414" stroke="#e0a63a" stroke-width="2"><path class="g1" d="${gear(58,300,46,12)}"/><path class="g2" d="${gear(312,296,36,10)}"/><path class="g3" d="${gear(316,60,28,8)}"/><path class="g4" d="${gear(46,66,24,8)}"/></g>
+ <circle cx="180" cy="180" r="140" fill="#141a30" stroke="#d9a93a" stroke-width="5"/>${STARS(26,360,360,11)}
+ <g class="rg">${seg}</g>
+ <g class="hd"><line x1="180" y1="180" x2="180" y2="44" stroke="#ffd86b" stroke-width="4" stroke-linecap="round"/><circle cx="180" cy="40" r="7" fill="#f3efd6" stroke="#8a6414"/></g>
+ <circle cx="180" cy="180" r="66" fill="#0e1430" stroke="#d9a93a" stroke-width="4"/><circle cx="180" cy="180" r="54" fill="#2b2f45"/><path class="mp" fill="#f3efd6"/>
+ <circle cx="180" cy="180" r="140" fill="none" stroke="#fff3" stroke-width="1"/></svg>`}
+function clockAnim(box,mode,done){/* mode 'start': einmal anlaufen bis Vollmond; 'run': gemütlich weiterlaufen */
+ box.innerHTML=clockSVGm();const q=c=>box.querySelector(c),phn=box.parentNode.querySelector('.phn');
+ const G=[['.g1',58,300,1],['.g2',312,296,-46/36],['.g3',316,60,46/28],['.g4',46,66,-46/24]];
+ function set(t,ga,ra){q('.mp').setAttribute('d',phasePath(t,54,180,180));q('.hd').setAttribute('transform',`rotate(${t} 180 180)`);q('.rg').setAttribute('transform',`rotate(${ra} 180 180)`);
+  G.forEach(([c,x,y,k])=>q(c).setAttribute('transform',`rotate(${ga*k} ${x} ${y})`));if(phn)phn.textContent='🌙 '+PN(t)}
+ if(RM()){set(180,0,0);if(done)done();return {run:false}}
+ let T=0;const D=7.5,J=.8;
+ if(mode==='start'){box.classList.add('jolt');set(0,0,0)}
+ const o=loop(box,dt=>{T+=dt;if(mode==='start'){if(T<J)return;const u=Math.min(1,(T-J)/D),e=ease(u);set(540*e,900*e,60*e);if(u>=1){mode='hold';T=0;box.classList.remove('jolt');if(done){done();done=null}}}
+  else if(mode==='hold')set(180,900+T*40,60+T*3)
+  else set(180+T*24,900+T*40,60+T*3)});
+ return o}
+function startShow(){const old=document.querySelector('.muhr');if(old)old.remove();
+ const d=document.createElement('div');d.className='muhr';d.setAttribute('role','dialog');d.setAttribute('aria-label','Die Himmelsuhr läuft wieder');
+ let st='';for(let i=0;i<50;i++)st+=`<i class="st" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*2.6).toFixed(2)}s"></i>`;
+ d.innerHTML=st+`<button class="skip" type="button">Überspringen ⏭</button><div class="mcl"></div><div class="phn"></div><div class="cap"><h2>🌙 Die Himmelsuhr läuft wieder!</h2><p>Die Zahnräder greifen, Sonne, Erde und Mond drehen sich – und der Mond zeigt wieder alle seine Phasen: von Neumond über Halbmond bis Vollmond.</p><button class="btn" type="button">Weiter</button></div>`;
+ document.body.appendChild(d);const cap=d.querySelector('.cap'),end=()=>cap.classList.add('on');
+ clockAnim(d.querySelector('.mcl'),'start',end);
+ d.querySelector('.skip').onclick=()=>d.remove();cap.querySelector('.btn').onclick=()=>d.remove()}
+window.m3Show=startShow;
+
+/* ---------- 2) Drehstuhl-Modell: Mond kreist ---------- */
+const _simMoon=simMoon;
+simMoon=function(el){_simMoon(el);const R=el.querySelector('#mr');if(!R)return;let t=+R.value;
+ const o=loop(el,dt=>{t=(t+dt*30)%360;R.value=Math.round(t);R.oninput()});
+ const b=bar(el,'<span class="small">Der Mond kreist von selbst. Zum Ausprobieren anhalten und den Regler schieben.</span>');const lab=playBtn(o,b);
+ R.addEventListener('input',e=>{if(e.isTrusted){o.run=false;lab();t=+R.value}});R.addEventListener('pointerdown',()=>{o.run=false;lab()})};
+
+/* ---------- 3a) Sonnenfinsternis ---------- */
+function simSofi(el){el.innerHTML=`<b>Animation: Sonnenfinsternis – Blick in den Himmel und Blick von oben</b><svg viewBox="0 0 520 250" class="sv"></svg><input type="range" min="0" max="1000" value="380" aria-label="Zeit"><div class="mst"></div>`;
+ const SV=el.querySelector('svg'),R=el.querySelector('input'),M=el.querySelector('.mst');let p=+R.value/1000;
+ function draw(){const mx=275-300*p,cov=ov(Math.abs(mx-125),44,46)/(Math.PI*44*44),dk=Math.pow(cov,6),tot=cov>.995;
+  const sky=`rgb(${Math.round(91-80*dk)},${Math.round(143-127*dk)},${Math.round(214-176*dk)})`;
+  const my=125+(p-.5)*-150,ys=125+(my-125)*1.62,hit=Math.abs(ys-125)<28;
+  SV.innerHTML=`<defs><clipPath id="sfc"><rect width="250" height="250" rx="12"/></clipPath><radialGradient id="sfk"><stop offset="55%" stop-color="#fff" stop-opacity=".9"/><stop offset="100%" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient></defs>
+  <g clip-path="url(#sfc)"><rect width="250" height="250" fill="${sky}"/><g opacity="${dk.toFixed(2)}">${STARS(18,250,250,3)}</g>
+  ${tot?'<circle cx="125" cy="115" r="80" fill="url(#sfk)"/>':''}<circle cx="125" cy="115" r="44" fill="#ffd34d"/>
+  <circle cx="${mx.toFixed(1)}" cy="115" r="46" fill="${tot?'#05070f':'#1b1e2e'}"/>
+  <rect x="0" y="212" width="250" height="38" fill="#24402a"/><text x="10" y="236" fill="#fff" font-size="12">Blick von der Erde (Streifen der Totalität)</text></g>
+  <rect x="262" width="258" height="250" rx="12" fill="#0e1430"/><text x="391" y="20" fill="#ccc" font-size="12" text-anchor="middle">Blick von oben (nicht maßstabsgetreu)</text>
+  <clipPath id="sfr"><rect x="262" width="258" height="250" rx="12"/></clipPath><circle cx="262" cy="125" r="34" fill="#ffd34d" clip-path="url(#sfr)"/><text x="278" y="180" fill="#ffd34d" font-size="12">Sonne</text>
+  <polygon points="390,${my-9} 390,${my+9} 455,${ys+16} 455,${ys-16}" fill="#9aa4d8" opacity=".22"/>
+  <polygon points="390,${my-8} 390,${my+8} 455,${ys+2} 455,${ys-2}" fill="#000" opacity=".75"/>
+  <circle cx="480" cy="125" r="30" fill="#163a75"/>${half(480,125,30,true).replace('#f3efd6','#3d7bd9')}
+  ${hit?`<circle cx="452" cy="${ys.toFixed(1)}" r="4" fill="#000"/>`:''}<text x="480" y="172" fill="#ccc" font-size="12" text-anchor="middle">Erde</text>
+  <circle cx="390" cy="${my.toFixed(1)}" r="9" fill="#2b2f45"/>${half(390,my,9,true)}<text x="390" y="${(my<125?my-14:my+22).toFixed(1)}" fill="#ccc" font-size="12" text-anchor="middle">Mond (Neumond)</text>`;
+  M.textContent=(tot?'Totale Sonnenfinsternis: Die Sonne ist ganz verdeckt, man sieht den Strahlenkranz (Korona).':cov>0?`Partielle Sonnenfinsternis: ${Math.round(cov*100)} % der Sonne sind verdeckt.`:'Keine Finsternis: Der Mond steht nicht genau zwischen Sonne und Erde.')+' ⚠ Nie ungeschützt in die Sonne schauen!'}
+ const o=loop(el,dt=>{p=(p+dt/12)%1;R.value=Math.round(p*1000);draw()});const b=bar(el);const lab=playBtn(o,b);
+ R.oninput=()=>{o.run=false;lab();p=+R.value/1000;draw()};if(RM()){p=.5;R.value=500}draw()}
+
+/* ---------- 3b) Mondfinsternis / Blutmond ---------- */
+function simMofi(el){el.innerHTML=`<b>Animation: Mondfinsternis – der Mond wandert durch den Erdschatten</b><svg viewBox="0 0 520 250" class="sv"></svg><input type="range" min="0" max="1000" value="250" aria-label="Zeit"><div class="mst"></div>`;
+ const SV=el.querySelector('svg'),R=el.querySelector('input'),M=el.querySelector('.mst');let p=+R.value/1000;
+ function draw(){const mx=-40+330*p,my=123,d=Math.hypot(mx-125,my-115),inU=ov(d,58,24)/(Math.PI*24*24),inP=ov(d,92,24)/(Math.PI*24*24);
+  const ty=125+(p-.5)*150,mU=Math.abs(ty-125)<9,mP=Math.abs(ty-125)<26;
+  SV.innerHTML=`<defs><clipPath id="mfc"><circle cx="${mx.toFixed(1)}" cy="${my}" r="24"/></clipPath><clipPath id="mfk"><rect width="250" height="250" rx="12"/></clipPath></defs>
+  <g clip-path="url(#mfk)"><rect width="250" height="250" fill="#0b1026"/>${STARS(30,250,250,5)}
+  <circle cx="125" cy="115" r="92" fill="none" stroke="#ffffff22" stroke-dasharray="4 5"/><circle cx="125" cy="115" r="58" fill="none" stroke="#ff9a7a33" stroke-dasharray="4 5"/>
+  <text x="125" y="20" fill="#ffffff55" font-size="11" text-anchor="middle">Halbschatten der Erde</text><text x="125" y="52" fill="#ff9a7a66" font-size="11" text-anchor="middle">Kernschatten</text>
+  <circle cx="${mx.toFixed(1)}" cy="${my}" r="24" fill="#f3efd6"/><g clip-path="url(#mfc)"><circle cx="125" cy="115" r="92" fill="#000" opacity=".28"/><circle cx="125" cy="115" r="58" fill="#8a3418" opacity=".93"/><circle cx="125" cy="115" r="40" fill="#5c200f" opacity=".35"/></g>
+  <rect x="0" y="212" width="250" height="38" fill="#141a10"/><text x="10" y="236" fill="#fff" font-size="12">Blick in den Nachthimmel</text></g>
+  <rect x="262" width="258" height="250" rx="12" fill="#0e1430"/><text x="391" y="20" fill="#ccc" font-size="12" text-anchor="middle">Blick von oben (nicht maßstabsgetreu)</text>
+  <clipPath id="mfr"><rect x="262" width="258" height="250" rx="12"/></clipPath><circle cx="262" cy="125" r="34" fill="#ffd34d" clip-path="url(#mfr)"/><text x="278" y="180" fill="#ffd34d" font-size="12">Sonne</text>
+  <polygon points="380,109 380,141 512,152 512,98" fill="#9aa4d8" opacity=".15"/><polygon points="380,110 380,140 512,132 512,118" fill="#000" opacity=".7"/>
+  <circle cx="380" cy="125" r="16" fill="#163a75"/>${half(380,125,16,true).replace('#f3efd6','#3d7bd9')}<text x="380" y="160" fill="#ccc" font-size="12" text-anchor="middle">Erde</text>
+  <circle cx="470" cy="${ty.toFixed(1)}" r="9" fill="${mU?'#a8442a':mP?'#bdb7a0':'#f3efd6'}"/><text x="470" y="${(ty<125?ty-14:ty+22).toFixed(1)}" fill="#ccc" font-size="12" text-anchor="middle">Mond (Vollmond)</text>`;
+  M.textContent=inU>.995?'Totale Mondfinsternis: Der Mond ist ganz im Kernschatten der Erde und leuchtet kupferrot – ein „Blutmond“.':inU>0?`Partielle Mondfinsternis: ${Math.round(inU*100)} % des Mondes sind im Kernschatten.`:inP>0?'Der Mond ist im Halbschatten: Er wird nur ein wenig dunkler.':'Vollmond ohne Finsternis.'}
+ const o=loop(el,dt=>{p=(p+dt/14)%1;R.value=Math.round(p*1000);draw()});const b=bar(el);const lab=playBtn(o,b);
+ R.oninput=()=>{o.run=false;lab();p=+R.value/1000;draw()};if(RM()){p=.5;R.value=500}draw()}
+
+/* ---------- 4) Ebbe und Flut ---------- */
+function simTide(el){el.innerHTML=`<b>🌊 Zum Staunen: Der Mond macht Ebbe und Flut</b><p class="small" style="margin:4px 0">Der Mond zieht mit seiner Anziehungskraft am Wasser der Meere. Dadurch steht das Wasser auf der Seite zum Mond hin und auf der gegenüberliegenden Seite höher (zwei Flutberge). Die Erde dreht sich unter den Flutbergen hindurch: Ungefähr alle <b>12 Stunden und 25 Minuten</b> ist an der Küste Hochwasser. Weil der Mond auf seiner Bahn weiterwandert, kommt das Hochwasser – genau wie der Mondaufgang – <b>jeden Tag etwa 50 Minuten später</b>.</p><svg viewBox="0 0 520 250" class="sv"></svg><div class="mst"></div>`;
+ const SV=el.querySelector('svg'),M=el.querySelector('.mst');let h=4;const hh=x=>{const d=Math.floor(x/24)+1,m=Math.round((x%24)*60);return `Tag ${d}, ${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')} Uhr`};
+ function draw(){const ha=h*15,ma=h*360*(1/24-1/24.84),rel=(ha-ma)*Math.PI/180,lv=Math.cos(2*rel),sl=-Math.sin(2*rel);
+  const R=(a,r)=>[125+r*Math.cos(-a*Math.PI/180),125+r*Math.sin(-a*Math.PI/180)],[hx,hy]=R(ha,46),[mx,my]=R(ma,104);
+  const wl=150-lv*36,bob=Math.sin(h*3)*1.5;let hw=[];for(let k=0;k*12.42<=h;k++)hw.push(k*12.42);hw=hw.slice(-3);
+  SV.innerHTML=`<rect width="250" height="250" rx="12" fill="#0e1430"/>${STARS(14,250,250,9)}<text x="10" y="18" fill="#ccc" font-size="11">Blick von oben (nicht maßstabsgetreu)</text>
+  <ellipse cx="125" cy="125" rx="66" ry="50" fill="#3d7bd9" transform="rotate(${-ma} 125 125)"/><circle cx="125" cy="125" r="46" fill="#2e6b3a"/><circle cx="125" cy="125" r="46" fill="none" stroke="#3d7bd9" stroke-width="3"/>
+  <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5" fill="#e0453a" stroke="#fff"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="10" fill="#d8d4c0"/>
+  <text x="${mx.toFixed(1)}" y="${(my+(my<125?-14:24)).toFixed(1)}" fill="#ccc" font-size="11" text-anchor="middle">Mond</text><text x="125" y="240" fill="#e0453a" font-size="11" text-anchor="middle">● Hafen (dreht sich mit der Erde)</text>
+  <rect x="262" width="258" height="250" rx="12" fill="#bfe3ff"/><rect x="262" y="198" width="258" height="52" fill="#d9c08a"/>
+  <rect x="262" y="${wl.toFixed(1)}" width="258" height="${(250-wl).toFixed(1)}" fill="#2f6fc0" opacity=".88"/>
+  <rect x="300" y="60" width="10" height="150" fill="#7a5a3a"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="310" x2="${i%2?318:324}" y1="${90+i*18}" y2="${90+i*18}" stroke="#fff" stroke-width="2"/>`).join('')}
+  <g transform="translate(${400},${(wl-10+bob).toFixed(1)})"><path d="M-28 0 L28 0 L20 12 L-20 12 Z" fill="#b8472a"/><line x1="0" y1="0" x2="0" y2="-34" stroke="#5a3a1a" stroke-width="2"/><path d="M2 -32 L22 -6 L2 -6 Z" fill="#fff"/></g>
+  <text x="391" y="24" fill="#1d2440" font-size="13" text-anchor="middle" font-weight="700">${hh(h)}</text>
+  <text x="391" y="42" fill="#1d2440" font-size="12" text-anchor="middle">${lv>.93?'Hochwasser':lv<-.93?'Niedrigwasser':sl>0?'Wasser steigt (Flut)':'Wasser fällt (Ebbe)'}</text>`;
+  M.textContent='Hochwasser im Hafen: '+hw.map(hh).join(' · ')}
+ const o=loop(el,dt=>{h+=dt*2.4;draw()});const b=bar(el);playBtn(o,b);if(RM())h=4;draw()}
+
+/* ---------- Anbindung ---------- */
+const S5=ST.find(x=>x.id==='s5'),S6=ST.find(x=>x.id==='s6'),S3=ST.find(x=>x.id==='s3');
+if(S5&&!S5.sim)S5.sim='sofi';if(S6&&!S6.sim)S6.sim='mofi';if(S3&&!S3.sim)S3.sim='tide';
+const _init=initSims;
+initSims=function(){_init();document.querySelectorAll('.sim[data-sim]').forEach(el=>{const k=el.dataset.sim;if(k==='sofi')simSofi(el);if(k==='mofi')simMofi(el);if(k==='tide')simTide(el)});
+ document.querySelectorAll('.mclin .mcb').forEach(b=>{if(!b.firstChild)clockAnim(b,'run')})};
+const _end=endView;
+endView=function(){return _end().replace('</p>',`</p><div class="mclin"><div class="mcb"></div><div class="phn"></div></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn ghost" type="button" onclick="m3Show()">⚙️ Uhr noch einmal anlaufen lassen</button></div>`)};
+const _fin=doFin;
+doFin=function(){const was=S.fin;_fin();if(!was&&S.fin)startShow()};
+/* ---------- 5) Mondsichel am Fortschrittsbalken ---------- */
+const pg=$('prog');if(pg&&!$('mprg')){pg.insertAdjacentHTML('afterend','<span id="mprg" title="Der Mond wächst mit eurem Fortschritt bis zum Vollmond"></span>')}
+let curT=-1,anim=0;
+function moonAt(t){const e=$('mprg');if(e)e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#2b2f45" stroke="#ffffff33"/><path d="${phasePath(Math.max(.01,t),11,14,14)}" fill="#f3efd6"/></svg>`}
+function upd(){const i=pg&&pg.firstElementChild;if(!i)return;const f=Math.max(0,Math.min(1,(parseFloat(i.style.width)||0)/100)),tt=f>=1?180:Math.max(6,f*180)*(f>0?1:0);
+ const e=$('mprg');if(e)e.setAttribute('aria-label','Fortschritt: '+PN(tt));
+ if(curT<0||RM()||tt<=curT){curT=tt;moonAt(tt);return}
+ const a=curT,b=tt,t0=performance.now(),id=++anim;e.classList.remove('grow');void e.offsetWidth;e.classList.add('grow');
+ (function st(now){if(id!==anim)return;const u=Math.min(1,(now-t0)/900);curT=a+(b-a)*ease(u);moonAt(curT);if(u<1)requestAnimationFrame(st)})(t0)}
+const _draw=drawScene;drawScene=function(){_draw();upd()};upd();
+})();
 </script>
 </body>
 </html>
