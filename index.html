@@ -34,6 +34,14 @@ html,body{margin:0;height:100%;background:#0b1026;font-family:system-ui,-apple-s
 .muhr .skip{position:absolute;right:10px;top:10px;font:600 14px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #2e3768;background:#10152ecc;color:#b9bfe0;cursor:pointer}
 .mclin{max-width:300px;margin:6px auto 0}.mclin .phn{text-align:center;font-weight:700;color:#8a6414;margin:2px 0 6px}
 @media(prefers-reduced-motion:reduce){#mprg.grow svg,.uhrbox path[stroke="#fff"],.muhr .st,.muhr .mcl.jolt svg{animation:none}.muhr .cap{transition:none}}
+/* m4: Halbmond oder Mondfinsternis */
+.vgl{background:#fff;border:2px solid #9fb0e6;border-radius:12px;padding:10px 14px;margin:12px 0}
+.vgl .cols{display:flex;gap:12px;flex-wrap:wrap}.vgl .col{flex:1;min-width:250px;border-radius:10px;padding:8px 10px}
+.vgl .c1{background:#eef2ff}.vgl .c2{background:#fff0ea}.vgl h4{margin:0 0 4px;font-size:16px}
+.vgl svg{width:100%;height:auto;display:block;border-radius:8px}
+.vgl table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}.vgl th,.vgl td{border:1px solid #d6dbee;padding:5px 7px;text-align:left;vertical-align:top}
+.vgl th{background:#1d2440;color:#ffd86b}.vgl td:first-child{font-weight:700;background:#f7f8fc}
+.vgl .merkv{background:#fff3c8;border-left:5px solid #e0a63a;border-radius:8px;padding:8px 12px;margin-top:10px}
 #tbtn{position:fixed;right:8px;bottom:8px;z-index:20;background:#ffffff14;color:#ffffff70;border:0;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer}
 #stage{position:absolute;top:52px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
 #scene{position:relative;width:min(100vw,calc((100vh - 52px)*16/9));aspect-ratio:16/9;background:#141b3d center/100% 100% no-repeat}
@@ -193,7 +201,7 @@ tasks:[
   {t:'mc',q:'Welche Mondphase herrscht bei einer Mondfinsternis?',o:['Neumond','Vollmond','abnehmender Halbmond'],a:1},
   {t:'mc',q:'Warum leuchtet der verfinsterte Mond kupferrot?',o:['Der Mond wird vor Hitze rot.','Die Lufthülle der Erde lenkt rotes Sonnenlicht in den Erdschatten.','Der Mond leuchtet bei Finsternis selbst.'],a:1},
   {t:'mc',q:'Warum gibt es nicht bei jedem Vollmond eine Mondfinsternis?',o:['Weil die Mondbahn etwas gegen die Erdbahn gekippt ist','Weil der Mond manchmal schneller ist','Weil die Erde nicht jeden Monat einen Schatten hat'],a:0},
-  {t:'tf',q:'Richtig oder falsch?',items:[['Eine Mondfinsternis kann man auf der ganzen Nachtseite der Erde sehen.',true],['Eine totale Sonnenfinsternis kann man auf der ganzen Tagseite der Erde sehen.',false]]}],
+  {t:'tf',q:'Richtig oder falsch?',items:[['Eine Mondfinsternis kann man auf der ganzen Nachtseite der Erde sehen.',true],['Eine totale Sonnenfinsternis kann man auf der ganzen Tagseite der Erde sehen.',false],['Beim Halbmond liegt die dunkle Hälfte des Mondes im Schatten der Erde.',false]]}],
  hints:['Die Erde steht zwischen Sonne und Mond – wo steht der Mond dann im Vergleich zur Sonne?','Denkt an den Sonnenuntergang.'],
  merk:'<b>Mondfinsternis:</b> Die Erde steht genau zwischen Sonne und Mond (Vollmond), der Mond wandert in den Kernschatten der Erde. Er leuchtet kupferrot, weil die Erdatmosphäre rotes Licht in den Schatten lenkt. Weil die Mondbahn gekippt ist, gibt es nicht jeden Monat eine Finsternis.',
  val:['Mondfinsternis','nur bei Vollmond']},
@@ -1143,6 +1151,39 @@ function upd(){const i=pg&&pg.firstElementChild;if(!i)return;const f=Math.max(0,
  const a=curT,b=tt,t0=performance.now(),id=++anim;e.classList.remove('grow');void e.offsetWidth;e.classList.add('grow');
  (function st(now){if(id!==anim)return;const u=Math.min(1,(now-t0)/900);curT=a+(b-a)*ease(u);moonAt(curT);if(u<1)requestAnimationFrame(st)})(t0)}
 const _draw=drawScene;drawScene=function(){_draw();upd()};upd();
+})();
+</script>
+<script id="m4vergl">
+(function(){
+const RM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(el,step){let last=null;const o={run:!RM()};function f(ts){if(!el.isConnected)return;if(o.run&&last!=null)step(Math.min(.1,(ts-last)/1000));last=ts;requestAnimationFrame(f)}requestAnimationFrame(f);return o}
+const top=(inner,lab)=>`<rect width="300" height="180" fill="#0e1430"/><text x="85" y="16" fill="#ccc" font-size="11" text-anchor="middle">Blick von oben</text><text x="237" y="16" fill="#ccc" font-size="11" text-anchor="middle">Blick von der Erde</text>
+ <clipPath id="CL"><rect width="170" height="180"/></clipPath><g clip-path="url(#CL)"><circle cx="-8" cy="95" r="26" fill="#ffd34d"/>${[60,80,100,120].map(y=>`<line x1="22" y1="${y+(y>95?-0:0)}" x2="40" y2="${y}" stroke="#ffd34d88" stroke-width="2"/>`).join('')}
+ <polygon points="85,83 85,107 172,101 172,89" fill="#000" opacity=".75"/>${lab?'<text x="140" y="125" fill="#8890b0" font-size="10" text-anchor="middle">Erdschatten</text>':'<text x="128" y="80" fill="#8890b0" font-size="10" text-anchor="middle">Erdschatten</text>'}
+ <circle cx="85" cy="95" r="12" fill="#163a75"/><path d="M85,83 A12,12 0 0 0 85,107 Z" fill="#3d7bd9"/>${inner}</g><line x1="172" y1="24" x2="172" y2="172" stroke="#ffffff22"/>`;
+function draw1(sv,t){const a=(180-t)*Math.PI/180,mx=85+55*Math.cos(a),my=95-55*Math.sin(a);
+ sv.innerHTML=top(`<circle cx="85" cy="95" r="55" fill="none" stroke="#ffffff33" stroke-dasharray="3 4"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="#2b2f45"/><path d="M${mx.toFixed(1)},${(my-8).toFixed(1)} A8,8 0 0 0 ${mx.toFixed(1)},${(my+8).toFixed(1)} Z" fill="#f3efd6"/><text x="${mx.toFixed(1)}" y="${(my-12).toFixed(1)}" fill="#ccc" font-size="10" text-anchor="middle">Mond</text>`.replace('CL','v1c'),1).replace('CL','v1c')+
+ `<circle cx="237" cy="95" r="36" fill="#2b2f45"/><path d="${phasePath(t,36,237,95)}" fill="#f3efd6"/><text x="237" y="152" fill="#ffd86b" font-size="10.5" text-anchor="middle" font-weight="700">${t<80?'zunehmende Sichel':t<100?'zunehmender Halbmond':'zunehmender Mond'}</text><text x="237" y="168" fill="#9aa4d8" font-size="9.5" text-anchor="middle">kein Erdschatten!</text>`}
+function draw2(sv,p){const my=95+(p-.5)*70,sx=237+(p-.5)*-150;
+ sv.innerHTML=top(`<circle cx="150" cy="${my.toFixed(1)}" r="8" fill="${Math.abs(my-95)<6?'#a8442a':'#f3efd6'}"/><text x="150" y="${(my<95?my-12:my+20).toFixed(1)}" fill="#ccc" font-size="10" text-anchor="middle">Mond</text>`.replace('CL','v2c'),0).replace('CL','v2c')+
+ `<defs><clipPath id="v2m"><circle cx="237" cy="95" r="36"/></clipPath><filter id="v2b"><feGaussianBlur stdDeviation="2.5"/></filter></defs><circle cx="237" cy="95" r="36" fill="#f3efd6"/>
+ <g clip-path="url(#v2m)"><circle cx="${sx.toFixed(1)}" cy="85" r="92" fill="#8a3418" opacity=".93" filter="url(#v2b)"/></g>
+ <text x="237" y="152" fill="#ffb49a" font-size="10.5" text-anchor="middle" font-weight="700">Vollmond im Erdschatten</text><text x="237" y="168" fill="#9aa4d8" font-size="10" text-anchor="middle">Schattenrand rund, rötlich</text>`}
+function vgl(host){const d=document.createElement('div');d.className='vgl';
+ d.innerHTML=`<b>🌓 oder 🔴? Halbmond und Mondfinsternis sind zwei verschiedene Dinge!</b>
+ <div class="cols"><div class="col c1"><h4>🌓 Halbmond (Mondphase)</h4><svg viewBox="0 0 300 180" class="v1"></svg></div>
+ <div class="col c2"><h4>🔴 Mondfinsternis</h4><svg viewBox="0 0 300 180" class="v2"></svg></div></div>
+ <table><tr><th></th><th>🌓 Halbmond / Mondphasen</th><th>🔴 Mondfinsternis</th></tr>
+ <tr><td>Ursache</td><td>Wir sehen von der Erde aus nur einen Teil der beleuchteten Mondhälfte. <b>Kein Schatten der Erde!</b></td><td>Der <b>Erdschatten</b> fällt auf den Mond.</td></tr>
+ <tr><td>Stellung</td><td>Mond seitlich (rechter Winkel zur Linie Sonne–Erde)</td><td>Sonne – Erde – Mond genau in einer Linie</td></tr>
+ <tr><td>Wann?</td><td>jeden Monat, jede Phase hält tagelang</td><td>selten, nur bei Vollmond, wenige Stunden</td></tr></table>
+ <div class="merkv"><b>Merke:</b> Die Mondphasen haben <b>nichts</b> mit dem Erdschatten zu tun. Der dunkle Teil eines Halbmonds ist die Nachtseite des Mondes. Nur bei einer Mondfinsternis fällt der Erdschatten auf den Mond.</div>
+ <div class="mpl"><button type="button" class="btn ghost"></button></div>`;
+ host.after(d);const v1=d.querySelector('.v1'),v2=d.querySelector('.v2'),b=d.querySelector('.mpl .btn');let t=90,dir=1,p=.35;
+ const o=loop(d,dt=>{t+=dir*dt*22;if(t>150){t=150;dir=-1}if(t<30){t=30;dir=1}p=(p+dt/9)%1;draw1(v1,t);draw2(v2,p)});
+ const lab=()=>b.textContent=o.run?'⏸ Anhalten':'▶ Abspielen';lab();b.onclick=()=>{o.run=!o.run;lab()};
+ if(RM())p=.42;draw1(v1,t);draw2(v2,p)}
+const _i=initSims;initSims=function(){_i();document.querySelectorAll('.sim[data-sim=mofi]').forEach(el=>{if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('vgl'))vgl(el)})};
 })();
 </script>
 </body>
