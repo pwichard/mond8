@@ -322,7 +322,7 @@ const FIN={tasks:[
  {t:'sel',q:`Einstellung D: Die Nordhalbkugel ist der Sonne zugewandt${cfgSVG('D')}`,items:[['Jahreszeit bei uns',['Sommer','Winter','Herbst'],0],['Sonne mittags',['hoch, Strahlen steil','flach, Strahlen schräg'],0]]}]};
 
 /* ===== Zustand ===== */
-const DEF_SET={min:60,pw:'jwicmond',access:'wic',books:{},vids:{},showLab:false};
+const DEF_SET={min:60,pw:'jwicmond',access:'',books:{},vids:{},showLab:false};
 const CLS=[
  {name:'Klasse 1',labels:['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'],codes:['SONNE-41','MOND-27','STERN-63','KOMET-18','ORBIT-52','KRATER-34','POLAR-79','ZENIT-15','NOVA-86','SATURN-23','VENUS-58','MARS-92','TITAN-37','METEOR-64','GALAXIE-45']},
  {name:'Klasse 2',labels:'ABCDEFGHIJKLMNO'.split(''),codes:['ANDROMEDA-31','BETEIGEUZE-48','CERES-72','DENEB-19','ERIS-56','FOMALHAUT-83','GANYMED-25','HALLEY-61','IO-94','JUNO-37','KALLISTO-12','LYRA-68','MIRA-45','NEPTUN-29','OBERON-76']},
@@ -335,7 +335,7 @@ const grpName=g=>g?clsName(clsOf(g))+' · Gruppe '+lblOf(g):'';
 const SHEET_DEFAULT='';
 
 const fresh=()=>({solved:{},pts:0,tries:{},hints:{},start:0,introDone:false,vermutung:'',fin:false,produkt:'',finPts:0,meas:{},urteil:'',built:{},copied:{},unlock:{},test:null,lastCheck:0,checks:0,checkFails:0,room:'hub'});
-let SET=Object.assign({},DEF_SET,load(KEY+'_set',null)||{});if(SET.pw==='physik')SET.pw='jwicmond';
+let SET=Object.assign({},DEF_SET,load(KEY+'_set',null)||{});if(SET.pw==='physik')SET.pw='jwicmond';if(SET.access==='wic')SET.access='';
 let G=+load(KEY+'_cur',0)||0;
 let S=Object.assign(fresh(),G?(load(KEY+'_g'+G,null)||{}):{});S.set=SET;
 const persist=()=>{save(KEY+'_set',S.set);if(G){const c=Object.assign({},S);delete c.set;save(KEY+'_g'+G,c);syncSheet()}const b=$('testb');if(b)b.style.display=testOpen()?'':'none'};
@@ -667,7 +667,7 @@ const api=d=>fetch(API,{method:'POST',body:JSON.stringify(d)}).then(r=>r.json())
 const NOCON='Keine Verbindung. Bitte prüft das WLAN und versucht es noch einmal.';
 const pinOf=g=>load(KEY+'_pin_'+g,'');
 function loginView(msg){return `<h2>🌙 Die kaputte Himmelsuhr</h2><p>Willkommen! Gebt zuerst das <b>Zugangswort</b> ein, das eure Lehrkraft euch sagt.</p>
- <div class="info"><p><label><b>Zugangswort</b><br><input type="text" id="lacc" autocomplete="off" style="font-size:18px;padding:8px;width:100%;max-width:280px"></label></p></div>
+ <div class="info"><p><label><b>Zugangswort</b><br><input type="text" id="lacc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="font-size:18px;padding:8px;width:100%;max-width:280px"></label></p></div>
  <div class="row"><button class="btn" type="button" data-acc>Weiter</button></div><p class="msg" id="lmsg">${msg?'<span style="color:var(--bad)">'+esc(msg)+'</span>':''}</p>`}
 function classPickView(){return `<h2>🌙 Welche Klasse seid ihr?</h2><div class="row" style="flex-direction:column;align-items:stretch;max-width:420px">${CLS.map((c,i)=>`<button class="btn" type="button" data-cls="${i}" style="padding:14px;font-size:18px">${esc(clsName(i))}</button>`).join('')}</div>`}
 let CHC=0;
@@ -678,7 +678,9 @@ function chooseView(){const L=CLS[CHC].labels;return `<h2>🌙 ${esc(clsName(CHC
 function cardHTML(g,pin){return `<div style="display:flex;gap:16px;flex-wrap:wrap;margin:12px 0"><div style="flex:1;min-width:140px;background:#fff;border:3px solid #2f4fa8;border-radius:14px;padding:12px;text-align:center"><div class="small">Gruppe</div><div style="font-size:clamp(30px,6vw,52px);font-weight:800">${esc(lblOf(g))}</div><div class="small">${esc(clsName(clsOf(g)))}</div></div>
  <div style="flex:1;min-width:160px;background:#fff;border:3px dashed #2f4fa8;border-radius:14px;padding:12px;text-align:center"><div class="small">Euer Code</div><div style="font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:.15em;font-family:ui-monospace,Consolas,monospace">${esc(pin)}</div></div></div>`}
 let ACCOK=false,NEWSURE=false;
-function doAccess(){if(($('lacc').value||'').trim().toLowerCase()===String(S.set.access||'wic').toLowerCase()){ACCOK=true;openBox(classPickView())}else $('lmsg').innerHTML='<span style="color:var(--bad)">Falsches Zugangswort.</span>'}
+/* Standard-Zugangswort nur als Hash, neu erzeugen mit zugaenge/build/zugang_js.py */
+const ACCH={s:'mond8-zugang-v2',h:'fMrlmEu9KL2ivxHONhkrwX3EuiQNVhkpx7KVX+YoUBg=',it:600000};const accNorm=c=>String(c||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');async function accOk(v){v=accNorm(v);if(!v)return false;try{const E=new TextEncoder();const km=await crypto.subtle.importKey('raw',E.encode(v),'PBKDF2',false,['deriveBits']);const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:E.encode(ACCH.s),iterations:ACCH.it,hash:'SHA-256'},km,256));return btoa(String.fromCharCode(...b))===ACCH.h}catch(e){return false}}
+async function doAccess(){const v=$('lacc').value||'';$('lmsg').textContent='Einen Moment …';const ok=S.set.access?accNorm(v)===accNorm(S.set.access):await accOk(v);if(ok){ACCOK=true;openBox(classPickView())}else $('lmsg').innerHTML='<span style="color:var(--bad)">Falsches Zugangswort. Bindestriche und Groß/klein sind egal.</span>'}
 function enterGroup(g,pin,stand){save(KEY+'_pin_'+g,pin);let st=null;try{st=stand?JSON.parse(stand):null}catch(e){}
  const loc=load(KEY+'_g'+g,null);const nL=loc?Object.keys(loc.solved||{}).length:-1,nS=st?Object.keys(st.solved||{}).length:-1;
  setGroup(g,nS>nL?st:null);LASTSIG='';syncSheet()}
@@ -893,7 +895,7 @@ function tView(){const s=S.set;
  
  <div class="tog">Namen der Klassen: ${[0,1,2,3].map(c=>`<input type="text" data-cn="${c}" value="${esc(((s.cnames||[])[c])||'')}" placeholder="${CLS[c].name}" style="width:90px">`).join(' ')}</div>
 
- <label class="tog">Zugangswort für die Anmeldung: <input type="text" id="tacc" value="${esc(s.access||'wic')}" style="width:120px"></label>
+ <label class="tog">Zugangswort für die Anmeldung: <input type="text" id="tacc" value="${esc(s.access||'')}" placeholder="leer = Standard (Zugänge-Blatt)" style="width:220px"></label>
  <label class="tog">Neues Passwort: <input type="text" id="tpw" placeholder="leer = unverändert"></label>
  <h3>Buchseiten und Links je Station</h3><p class="small">Leer lassen = Standard. Buchseiten z. B. „S. 70–71“.</p>
  <table class="sol">${ST.map(st=>`<tr><td>${st.ico} ${esc(st.name)}</td><td><input type="text" data-book="${st.id}" value="${esc(s.books[st.id]||'')}" placeholder="${esc(BOOKDEF)}" style="width:100%"><br><input type="text" data-vid="${st.id}" value="${esc(s.vids[st.id]||'')}" placeholder="${esc(st.vid[0])}" style="width:100%"></td></tr>`).join('')}</table>
@@ -955,11 +957,11 @@ function bindTeacher(){
  $('tlab2').onchange=()=>{S.set.showLab=$('tlab2').checked;persist();drawScene()};
  $('tsol').onchange=()=>{S.set.showSol=$('tsol').checked;persist()};
  $('tqru').value=S.set.qrurl||pageURL();showQR();$('tqrb').onclick=()=>{S.set.qrurl=$('tqru').value.trim();persist();showQR()};
- $('tqrf').onclick=()=>{const u=($('tqru').value||'').trim();if(!u)return;openBox(`<div style="text-align:center"><h2>Scannt den Code!</h2><div style="display:inline-block;background:#fff;padding:12px;border-radius:12px">${QR.svg(u,Math.min(innerWidth,innerHeight)-220)}</div><p style="font-size:22px">Zugangswort: <b>${esc(S.set.access||'wic')}</b></p><div class="row" style="justify-content:center"><button class="btn" type="button" onclick="window.print()">Drucken / PDF</button><button class="btn ghost" type="button" data-close>Schließen</button></div></div>`)};
+ $('tqrf').onclick=()=>{const u=($('tqru').value||'').trim();if(!u)return;openBox(`<div style="text-align:center"><h2>Scannt den Code!</h2><div style="display:inline-block;background:#fff;padding:12px;border-radius:12px">${QR.svg(u,Math.min(innerWidth,innerHeight)-220)}</div><p style="font-size:22px">Zugangswort: <b>${S.set.access?esc(S.set.access):'wie auf dem Zugänge-Blatt'}</b></p><div class="row" style="justify-content:center"><button class="btn" type="button" onclick="window.print()">Drucken / PDF</button><button class="btn ghost" type="button" data-close>Schließen</button></div></div>`)};
 
  document.querySelectorAll('[data-tun]').forEach(b=>b.onclick=()=>{unlockOne(b.dataset.tun);openBox(tView());bindTeacher();drawScene();tick();$('tmsg').textContent='Freigeschaltet.'});
  document.querySelectorAll('[data-trs]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Wirklich?';return}resetOne(b.dataset.trs);openBox(tView());bindTeacher();drawScene();tick();$('tmsg').textContent='Zurückgesetzt.'});
- $('tsave').onclick=()=>{const s=S.set;s.cnames=[0,1,2,3].map(c=>(document.querySelector(`[data-cn="${c}"]`).value||'').trim());s.access=($('tacc').value||'wic').trim()||'wic';s.check=$('tchk').checked;s.wahlMin=+$('twahl').value;if($('tpw').value.trim())s.pw=$('tpw').value.trim();
+ $('tsave').onclick=()=>{const s=S.set;s.cnames=[0,1,2,3].map(c=>(document.querySelector(`[data-cn="${c}"]`).value||'').trim());s.access=($('tacc').value||'').trim();s.check=$('tchk').checked;s.wahlMin=+$('twahl').value;if($('tpw').value.trim())s.pw=$('tpw').value.trim();
   document.querySelectorAll('[data-book]').forEach(i=>{const v=i.value.trim();if(v)s.books[i.dataset.book]=v;else delete s.books[i.dataset.book]});
   document.querySelectorAll('[data-vid]').forEach(i=>{const v=i.value.trim();if(/^https?:\/\//.test(v))s.vids[i.dataset.vid]=v;else delete s.vids[i.dataset.vid]});
   persist();drawScene();tick();$('tmsg').textContent='Gespeichert.'};
