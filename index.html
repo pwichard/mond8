@@ -322,7 +322,20 @@ const FIN={tasks:[
  {t:'sel',q:`Einstellung D: Die Nordhalbkugel ist der Sonne zugewandt${cfgSVG('D')}`,items:[['Jahreszeit bei uns',['Sommer','Winter','Herbst'],0],['Sonne mittags',['hoch, Strahlen steil','flach, Strahlen schräg'],0]]}]};
 
 /* ===== Zustand ===== */
-const DEF_SET={min:60,pw:'jwicmond',access:'',books:{},vids:{},showLab:false};
+var LP=(function(){var SALT='lp-mond8-v1',R=5000,K=[];(function(){var n=2,c=0;function ip(x){for(var d=2;d*d<=x;d++)if(x%d===0)return false;return true}
+function fr(x){return (x-Math.floor(x))*4294967296|0}while(c<64){if(ip(n)){K[c++]=fr(Math.pow(n,1/3))}n++}})();
+function sha(s){var b=unescape(encodeURIComponent(s)),l=b.length,w=[],H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],i,j;
+for(i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);w[l>>2]|=0x80<<(24-(l%4)*8);var n=((l+8)>>6)*16+16;for(i=(l>>2)+1;i<n;i++)w[i]=w[i]|0;w[n-1]=l*8;
+var W=new Array(64);for(i=0;i<n;i+=16){var a=H[0],B=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+for(j=0;j<64;j++){if(j<16)W[j]=w[i+j]|0;else{var x=W[j-15],y=W[j-2];W[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[j-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+W[j-16])|0}
+var t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[j]+W[j])|0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&B)^(a&c)^(B&c)))|0;
+h=g;g=f;f=e;e=(d+t1)|0;d=c;c=B;B=a;a=(t1+t2)|0}
+H[0]=(H[0]+a)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+var o='';for(i=0;i<8;i++)o+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return o}
+function nm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function hs(v){var x=sha(SALT+'|'+nm(v));for(var i=1;i<R;i++)x=sha(x+SALT);return 'h1:'+x}
+return {h:hs,ok:function(v,st){st=String(st||'');if(!nm(v))return false;return /^h1:/.test(st)?hs(v)===st:nm(v)===nm(st)}}})();
+const DEF_SET={min:60,pw:'h1:eebcf4c6a38a50d196e677e68d394b6ba37ad9f53cf92dca560a9873fc808d3c',access:'',books:{},vids:{},showLab:false};
 const CLS=[
  {name:'Klasse 1',labels:['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'],codes:['SONNE-41','MOND-27','STERN-63','KOMET-18','ORBIT-52','KRATER-34','POLAR-79','ZENIT-15','NOVA-86','SATURN-23','VENUS-58','MARS-92','TITAN-37','METEOR-64','GALAXIE-45']},
  {name:'Klasse 2',labels:'ABCDEFGHIJKLMNO'.split(''),codes:['ANDROMEDA-31','BETEIGEUZE-48','CERES-72','DENEB-19','ERIS-56','FOMALHAUT-83','GANYMED-25','HALLEY-61','IO-94','JUNO-37','KALLISTO-12','LYRA-68','MIRA-45','NEPTUN-29','OBERON-76']},
@@ -335,7 +348,7 @@ const grpName=g=>g?clsName(clsOf(g))+' · Gruppe '+lblOf(g):'';
 const SHEET_DEFAULT='';
 
 const fresh=()=>({solved:{},pts:0,tries:{},hints:{},start:0,introDone:false,vermutung:'',fin:false,produkt:'',finPts:0,meas:{},urteil:'',built:{},copied:{},unlock:{},test:null,lastCheck:0,checks:0,checkFails:0,room:'hub'});
-let SET=Object.assign({},DEF_SET,load(KEY+'_set',null)||{});if(SET.pw==='physik')SET.pw='jwicmond';if(SET.access==='wic')SET.access='';
+let SET=Object.assign({},DEF_SET,load(KEY+'_set',null)||{});if(!/^h1:/.test(SET.pw))SET.pw=DEF_SET.pw;if(SET.access==='wic')SET.access='';
 let G=+load(KEY+'_cur',0)||0;
 let S=Object.assign(fresh(),G?(load(KEY+'_g'+G,null)||{}):{});S.set=SET;
 const persist=()=>{save(KEY+'_set',S.set);if(G){const c=Object.assign({},S);delete c.set;save(KEY+'_g'+G,c);syncSheet()}const b=$('testb');if(b)b.style.display=testOpen()?'':'none'};
@@ -883,7 +896,7 @@ function tView(){const s=S.set;
  <p class="small">Wissens-Checks bestanden: ${S.checks||0} · Fehlversuche: ${S.checkFails||0} · Wahlstationen geschafft: ${wahlDone()} von 3</p>
  ${S.test?`<p><b>Abschlusstest ${esc(grpName(G))}:</b> ${S.test.pts} / ${S.test.max} P. · Note ${noteOf(S.test.pts,S.test.max)}</p>${S.test.res&&S.test.res.length?`<table class="sol">${TEST.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(S.test.res[i][1])}</td><td>${S.test.res[i][0]}/${t.t==='sel'?t.items.length:1}</td></tr>`).join('')}</table>`:''}`:''}
  <h3>QR-Code zur Seite</h3><div id="tqr"></div><p class="small">Adresse für den QR-Code: <input type="text" id="tqru" style="width:100%;max-width:520px"> <button class="btn ghost" type="button" id="tqrb" style="padding:4px 10px">QR erzeugen</button> <button class="btn" type="button" id="tqrf" style="padding:4px 10px">Groß anzeigen</button></p>
- <h3>Gruppen auf diesem Gerät</h3><p class="small">Die Codes und den Stand <b>aller</b> Gruppen siehst du live auf der Lehrerseite (<a href="lehrer.html" target="_blank" rel="noopener">lehrer.html</a>, Schlüssel <b>jwicmond</b>).</p>
+ <h3>Gruppen auf diesem Gerät</h3><p class="small">Die Codes und den Stand <b>aller</b> Gruppen siehst du live auf der Lehrerseite (<a href="lehrer.html" target="_blank" rel="noopener">lehrer.html</a>, Schlüssel: siehe Zugänge-Blatt).</p>
  <table class="sol"><tr><td><b>Klasse</b></td><td><b>Gruppe</b></td><td><b>Stand auf diesem Gerät</b></td></tr>${Array.from({length:60},(_,k)=>k+1).map(gid=>{const g=load(KEY+'_g'+gid,null);if(!g)return '';const n=Object.keys(g.solved||{}).length;return `<tr${gid===G?' style="background:#fff3c8"':''}><td>${esc(clsName(clsOf(gid)))}</td><td>${esc(lblOf(gid))}${gid===G?' (aktiv)':''}</td><td>${n} Stationen · ★ ${g.pts||0}${g.fin?' · Finale ✓':''}${g.test?' · Test '+g.test.pts+'/'+g.test.max:''}</td></tr>`}).join('')||'<tr><td colspan="3">–</td></tr>'}</table>
  <h3>Lösungen der Stationen</h3><table class="sol">${ST.map(st=>`<tr><td colspan="2"><b>${st.ico} ${esc(st.name)}</b> ${solved(st.id)?'✓':''}</td></tr>`+st.tasks.map((t,i)=>`<tr><td>${i+1}</td><td>${solText(t)}</td></tr>`).join('')).join('')}
  <tr><td colspan="2"><b>⚙️ Finale</b></td></tr>${FIN.tasks.map((t,i)=>`<tr><td>${String.fromCharCode(65+i)}</td><td>${solText(t)}</td></tr>`).join('')}</table>
@@ -904,7 +917,7 @@ function tView(){const s=S.set;
 <h3>Hintergrundbild</h3><p class="small">Eigenes Bild laden (z. B. von Gemini). Die Klickflächen sind für das Bild aus dem mitgelieferten Prompt gedacht.</p><select id="tbgr">${Object.keys(ROOMS).map(r=>`<option value="${r}">${ROOMS[r].name}</option>`).join('')}</select> <input type="file" id="tbg" accept="image/*"> <button class="btn ghost" type="button" id="tbgx">Bild entfernen</button>
  <div class="row"><button class="btn" type="button" id="tsave">Speichern</button><button class="btn ghost" type="button" id="treset" style="color:var(--bad);border-color:var(--bad)">Spielstand zurücksetzen</button></div><p class="msg" id="tmsg"></p>`}
 function openTeacher(){openBox(`<h2>🔑 Lehrkraft</h2><p>Passwort:</p><div class="row"><input type="password" id="pw" style="font-size:16px;padding:6px"><button class="btn" type="button" id="pwok">Öffnen</button></div><p class="msg" id="pwmsg"></p>`);
- const go=()=>{if($('pw').value===S.set.pw){openBox(tView());bindTeacher()}else $('pwmsg').textContent='Falsches Passwort.'};
+ const go=()=>{if(LP.ok($('pw').value,S.set.pw)){openBox(tView());bindTeacher()}else $('pwmsg').textContent='Falsches Passwort.'};
  $('pwok').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()};$('pw').focus()}
 function ctlRows(){const U=S.unlock||{};const st=(done,un,open)=>done?'✓ gelöst':un?'🔓 freigeschaltet':open?'offen':'🔒 gesperrt';
  return [['intro','✉️ Einstieg',S.introDone?'✓ gestartet':'offen']].concat(ST.map(s=>[s.id,s.ico+' '+esc(s.name),st(solved(s.id),U[s.id],isOpen(s))+(solved(s.id)&&!S.built[s.id]?' (Merksatz fehlt)':'')]),
@@ -961,7 +974,7 @@ function bindTeacher(){
 
  document.querySelectorAll('[data-tun]').forEach(b=>b.onclick=()=>{unlockOne(b.dataset.tun);openBox(tView());bindTeacher();drawScene();tick();$('tmsg').textContent='Freigeschaltet.'});
  document.querySelectorAll('[data-trs]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Wirklich?';return}resetOne(b.dataset.trs);openBox(tView());bindTeacher();drawScene();tick();$('tmsg').textContent='Zurückgesetzt.'});
- $('tsave').onclick=()=>{const s=S.set;s.cnames=[0,1,2,3].map(c=>(document.querySelector(`[data-cn="${c}"]`).value||'').trim());s.access=($('tacc').value||'').trim();s.check=$('tchk').checked;s.wahlMin=+$('twahl').value;if($('tpw').value.trim())s.pw=$('tpw').value.trim();
+ $('tsave').onclick=()=>{const s=S.set;s.cnames=[0,1,2,3].map(c=>(document.querySelector(`[data-cn="${c}"]`).value||'').trim());s.access=($('tacc').value||'').trim();s.check=$('tchk').checked;s.wahlMin=+$('twahl').value;if($('tpw').value.trim())s.pw=LP.h($('tpw').value);
   document.querySelectorAll('[data-book]').forEach(i=>{const v=i.value.trim();if(v)s.books[i.dataset.book]=v;else delete s.books[i.dataset.book]});
   document.querySelectorAll('[data-vid]').forEach(i=>{const v=i.value.trim();if(/^https?:\/\//.test(v))s.vids[i.dataset.vid]=v;else delete s.vids[i.dataset.vid]});
   persist();drawScene();tick();$('tmsg').textContent='Gespeichert.'};
