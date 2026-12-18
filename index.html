@@ -367,13 +367,13 @@ addEventListener('online',()=>{LASTSIG='';syncSheet()});
 function setGroup(n,state){G=n;save(KEY+'_cur',n);S=Object.assign(fresh(),state||load(KEY+'_g'+n,null)||{});S.set=SET;BSEL={};SHUF={};persist()}
 const solved=id=>!!S.solved[id];
 const ROOMS={hub:{name:'Dachboden',ico:'🏠'},mond:{name:'Mond-Zimmer',ico:'🌙',req:['intro']},schatten:{name:'Schattenkammer',ico:'🌑',req:['intro']},jahr:{name:'Jahreszeiten-Garten',ico:'🌍',req:['intro']},werk:{name:'Werkstatt',ico:'🛠️',req:['s9']}};
-const ALL=()=>S.set.seq===false||!!(S.unlock||{}).all;
+const ALL=()=>S.set.seq===false||!!(S.unlock||{}).all; /* FS-KNOEPFE */const ALLX=()=>ALL()||!!(S.unlock||{}).most;
 const reqOk=r=>r==='intro'?S.introDone:solved(r)&&!!S.built[r];
-const roomOpen=r=>r==='hub'||ALL()||!!(S.unlock||{})['room_'+r]||ST.some(x=>x.room===r&&(S.unlock||{})[x.id])||(S.introDone&&ROOMS[r].req.every(reqOk));
+const roomOpen=r=>r==='hub'||ALLX()||!!(S.unlock||{})['room_'+r]||ST.some(x=>x.room===r&&(S.unlock||{})[x.id])||(S.introDone&&ROOMS[r].req.every(reqOk));
 const roomDone=r=>ST.filter(x=>x.room===r).every(x=>solved(x.id)&&S.built[x.id]);
-const isOpen=s=>ALL()||!!(S.unlock||{})[s.id]||(roomOpen(s.room)&&s.req.every(r=>r==='intro'?S.introDone:solved(r)));
+const isOpen=s=>ALLX()||!!(S.unlock||{})[s.id]||(roomOpen(s.room)&&s.req.every(r=>r==='intro'?S.introDone:solved(r)));
 const WAHL=()=>ST.filter(x=>x.wahl);const wahlDone=()=>WAHL().filter(x=>solved(x.id)&&S.built[x.id]).length;const wahlMin=()=>Math.min(3,Math.max(0,S.set.wahlMin==null?1:+S.set.wahlMin));
-const finOpen=()=>ALL()||(solved('s9')&&wahlDone()>=wahlMin())||!!(S.unlock||{}).fin;
+const finOpen=()=>ALLX()||(solved('s9')&&wahlDone()>=wahlMin())||!!(S.unlock||{}).fin;
 const testOpen=()=>S.fin||ALL()||!!(S.unlock||{}).test;
 
 
@@ -715,7 +715,7 @@ function saveView(){if(!G)return loginView();return `<h2>💾 Eure Gruppe</h2>${
 /* ===== Wissens-Check vor jeder neuen Station ===== */
 const builtList=()=>ST.filter(x=>solved(x.id)&&S.built[x.id]);
 const unlockedTerms=()=>[...new Set((UNALL()?ST:builtList()).flatMap(x=>BEGR[x.id]||[]))];
-const needCheck=()=>!ALL()&&S.set.check!==false&&builtList().length>0&&builtList().length>(S.lastCheck||0);
+const needCheck=()=>!ALLX()&&S.set.check!==false&&builtList().length>0&&builtList().length>(S.lastCheck||0);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let CHK=null;
@@ -885,8 +885,8 @@ function tView(){const s=S.set;
  return `<h2>🔑 Lehrkraftbereich</h2><div class="row" style="margin:0 0 6px"><button class="btn" type="button" id="tcls" style="background:#5a3fa8">📊 Klassenübersicht öffnen (lehrer.html)</button></div>
 <div style="background:#eef6ff;border:2px solid #2f4fa8;border-radius:14px;padding:10px 16px;margin:8px 0 14px">
  <h3 style="margin-top:4px">🔓 Freischalten</h3>
- <div class="row" style="margin:6px 0"><button class="btn" type="button" id="tall" style="background:#2e8b57">🔓 Alles freischalten</button><button class="btn ghost" type="button" id="tsolveall">✓ Alles als gelöst markieren</button><button class="btn ghost" type="button" id="tlockall">🔒 Freischaltungen zurücknehmen</button></div>
- <p class="small" style="margin:2px 0">„Alles freischalten“ öffnet für die aktive Gruppe${G?' ('+G+')':''} alle Räume, Stationen, das Finale und den Test – ohne Wissens-Check. Gelöste Stationen bleiben gelöst. „Alles als gelöst markieren“ löst zusätzlich alle Stationen mit Merksätzen (z. B. zum Vorführen von Finale und Test).</p>
+ <div class="row" style="margin:6px 0"><button class="btn" type="button" id="tall" style="background:#2e8b57">🔓 Alles freischalten</button><button class="btn" type="button" id="tmost" style="background:#2f6fb0">🔓 Alles freischalten außer Test</button><button class="btn ghost" type="button" id="tsolveall">✓ Alles als gelöst markieren</button><button class="btn ghost" type="button" id="tlockall">🔒 Freischaltungen zurücknehmen</button></div>
+ <p class="small" style="margin:2px 0">„Alles freischalten“ öffnet für die aktive Gruppe${G?' ('+G+')':''} alle Räume, Stationen, das Finale und den Test – ohne Wissens-Check. „Alles freischalten außer Test“ öffnet dasselbe ohne den Test: Der Test kommt wie gewohnt erst nach dem Finale. Gelöste Stationen bleiben gelöst. „Alles als gelöst markieren“ löst zusätzlich alle Stationen mit Merksätzen (z. B. zum Vorführen von Finale und Test).</p>
  <label class="tog"><input type="checkbox" id="tseq" ${s.seq!==false?'checked':''}> Reihenfolge erzwingen (aus = für alle Gruppen auf diesem Gerät ist alles offen)</label>
  <label class="tog"><input type="checkbox" id="tlab2" ${s.showLab?'checked':''}> Fundstellen im Bild markieren und beschriften</label>
  <label class="tog"><input type="checkbox" id="tsol" ${s.showSol?'checked':''}> Lösungen in den Stationen einblenden</label>
@@ -964,6 +964,7 @@ function bindTeacher(){
  $('tcls').onclick=()=>{window.open('lehrer.html','_blank','noopener')};
  const re=m=>{openBox(tView());bindTeacher();drawScene();$('tallmsg').textContent=m};
  $('tall').onclick=()=>{if(!G)return;S.introDone=true;if(!S.start)S.start=Date.now();S.unlock=Object.assign({},S.unlock,{all:true});persist();re('Alles ist freigeschaltet.')};
+ $('tmost').onclick=()=>{if(!G)return;S.introDone=true;if(!S.start)S.start=Date.now();const u=Object.assign({},S.unlock);delete u.all;u.most=true;S.unlock=u;persist();re('Alles außer dem Test ist freigeschaltet.')};
  $('tlockall').onclick=()=>{S.unlock={};persist();re('Freischaltungen zurückgenommen.')};
  $('tsolveall').onclick=()=>{const b=$('tsolveall');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Wirklich alles lösen?';return}S.introDone=true;if(!S.start)S.start=Date.now();ST.forEach(x=>{if(!S.solved[x.id]){S.solved[x.id]=10;S.pts+=10}S.built[x.id]=S.built[x.id]||'shown'});S.lastCheck=ST.length;persist();re('Alle Stationen sind als gelöst markiert.')};
  $('tseq').onchange=()=>{S.set.seq=$('tseq').checked;persist();re($('tseq').checked?'Reihenfolge wird erzwungen.':'Reihenfolge frei – alles offen.')};
@@ -1010,7 +1011,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cls],[data
   if(hh&&hh.door){if(!S.introDone)return;if(!roomOpen(hh.door))return lockMsg('Dieser Raum ist noch verschlossen. Erst schaffen: '+ROOMS[hh.door].req.filter(r=>!reqOk(r)).map(r=>r==='intro'?'Einstieg':ST.find(x=>x.id===r).name+(solved(r)?' (Merksatz bauen!)':'')).join(', ')+'.');S.room=hh.door;persist();return drawScene()}const nb=ST.filter(x=>solved(x.id)&&!S.built[x.id]);
   if(id==='intro')return openBox(introView());
   if(!S.introDone)return;
-  if(id==='fin'){if(nb.length&&!S.fin&&!(S.unlock||{}).fin&&!ALL())return openBox(clockBox('Erst noch die Merksätze bauen: '+nb.map(x=>x.name).join(', ')+'.'));if(S.fin)openBox(finView());else if(finOpen()){if(needCheck())return startCheck('fin');openBox(finView())}else openBox(clockBox('Die Himmelsuhr startet erst, wenn die Mythen-Tafel geschafft ist'+(wahlMin()?' und ihr mindestens '+wahlMin()+' Wahlstation'+(wahlMin()>1?'en':'')+' geschafft habt (bisher: '+wahlDone()+').':'.')));return}
+  if(id==='fin'){if(nb.length&&!S.fin&&!(S.unlock||{}).fin&&!ALLX())return openBox(clockBox('Erst noch die Merksätze bauen: '+nb.map(x=>x.name).join(', ')+'.'));if(S.fin)openBox(finView());else if(finOpen()){if(needCheck())return startCheck('fin');openBox(finView())}else openBox(clockBox('Die Himmelsuhr startet erst, wenn die Mythen-Tafel geschafft ist'+(wahlMin()?' und ihr mindestens '+wahlMin()+' Wahlstation'+(wahlMin()>1?'en':'')+' geschafft habt (bisher: '+wahlDone()+').':'.')));return}
   const s=ST.find(x=>x.id===id);if(solved(id))openBox(stationView(s));else if(isOpen(s)){if(needCheck())return startCheck(id);openBox(stationView(s))}
   else lockMsg('Noch verschlossen. Erst lösen: '+s.req.filter(r=>!solved(r)).map(r=>ST.find(x=>x.id===r).name).join(', ')+'.');return}
  if(t.dataset.check)return doCheck(t.dataset.check);
